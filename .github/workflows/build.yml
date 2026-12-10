@@ -10,8 +10,14 @@ jobs:
     container:
       image: devkitpro/devkita64:latest
     steps:
-      - name: Descargar codigo fuente
+      - name: Descargar codigo fuente y submodulos
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Actualizar Atmosphere-libs para Horizon 23.x
+        run: |
+          git submodule update --init --recursive --remote
 
       - name: Compilar sysmodule
         run: |
@@ -26,4 +32,6 @@ jobs:
             *.nsp
             out/**/*
             atmosphere/**/*
+            sysmodule/**/*.nsp
           if-no-files-found: warn
+          
