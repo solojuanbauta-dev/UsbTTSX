@@ -15,13 +15,17 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Fijar Atmosphere-libs
+      - name: Fijar Atmosphere-libs en 1.12.2 y actualizar libnx
         run: |
           git config --global --add safe.directory '*'
           git submodule foreach --recursive 'git config --global --add safe.directory "$toplevel/$smpath"'
           git -C lib/Atmosphere-libs fetch --tags
-          git -C lib/Atmosphere-libs checkout 1.11.0 || true
+          git -C lib/Atmosphere-libs checkout 1.12.2 || true
           git submodule update --init --recursive
+          rm -rf /tmp/libnx
+          git clone --depth 1 https://github.com/switchbrew/libnx.git /tmp/libnx
+          make -C /tmp/libnx -j$(nproc)
+          make -C /tmp/libnx install
 
       - name: Compilar sysmodule
         run: |
@@ -38,3 +42,4 @@ jobs:
             atmosphere/**/*
             sysmodule/**/*.nsp
           if-no-files-found: warn
+          
