@@ -29,6 +29,16 @@ jobs:
           if [ -f "$PGL_FILE" ]; then
             sed -i 's/pglEnableApplicationCrashReport2(static_cast<u64>(process_id), enabled)/pglEnableApplicationCrashReport(enabled)/g' "$PGL_FILE"
             sed -i 's/pglEnableApplicationCrashReport2/pglEnableApplicationCrashReport/g' "$PGL_FILE"
+            python3 -c '
+p = "'"$PGL_FILE"'"
+with open(p, "r", encoding="utf-8") as f:
+    s = f.read()
+target = "EnableApplicationCrashReport2(os::ProcessId process_id, bool enabled) {"
+if target in s and "static_cast<void>(process_id);" not in s:
+    s = s.replace(target, target + "\n        static_cast<void>(process_id);", 1)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(s)
+'
           fi
 
       - name: Compilar sysmodule
@@ -46,4 +56,3 @@ jobs:
             atmosphere/**/*
             sysmodule/**/*.nsp
           if-no-files-found: warn
-          
