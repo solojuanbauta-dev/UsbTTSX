@@ -17,6 +17,7 @@ jobs:
 
       - name: Actualizar Atmosphere-libs para Horizon 23.x
         run: |
+          git config --global --add safe.directory '*'
           git submodule update --init --recursive --remote
 
       - name: Compilar sysmodule
@@ -34,4 +35,3 @@ jobs:
             atmosphere/**/*
             sysmodule/**/*.nsp
           if-no-files-found: warn
-          
