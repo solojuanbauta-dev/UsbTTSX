@@ -15,10 +15,13 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Actualizar Atmosphere-libs para Horizon 23.x
+      - name: Fijar Atmosphere-libs en 1.12.2
         run: |
           git config --global --add safe.directory '*'
-          git submodule update --init --recursive --remote
+          git submodule foreach --recursive 'git config --global --add safe.directory "$toplevel/$smpath"'
+          git -C lib/Atmosphere-libs fetch --tags
+          git -C lib/Atmosphere-libs checkout 1.12.2 || true
+          git submodule update --init --recursive
 
       - name: Compilar sysmodule
         run: |
