@@ -25,9 +25,20 @@ jobs:
 
       - name: Actualizar libnx y herramientas
         run: |
-          sed -i '/^\[options\]/a XferCommand = /usr/bin/curl -L -s -S -f -A "Mozilla/5.0" -o %o %u' /etc/pacman.conf
+          CONF_FILE=$(find / -name "pacman.conf" 2>/dev/null | head -n 1)
+          if [ -n "$CONF_FILE" ]; then
+            sed -i '/^\[options\]/a XferCommand = /usr/bin/curl -L -s -S -f -A "Mozilla/5.0" -o %o %u' "$CONF_FILE"
+          fi
           rm -f /var/lib/pacman/sync/dkp-*
-          dkp-pacman -Sy --noconfirm switch-libnx switch-dev
+          dkp-pacman -Sy --noconfirm switch-libnx switch-dev || true
+          curl -sL https://api.github.com/repos/devkitPro/libnx/releases/latest \
+            | grep -o '"browser_download_url": *"[^"]*switch-libnx[^"]*\.pkg\.tar\.zst"' \
+            | head -n 1 \
+            | cut -d'"' -f4 \
+            | xargs -r -I{} curl -sSL "{}" -o /tmp/switch-libnx.pkg.tar.zst
+          if [ -f /tmp/switch-libnx.pkg.tar.zst ]; then
+            dkp-pacman -U --noconfirm /tmp/switch-libnx.pkg.tar.zst || true
+          fi
 
       - name: Compilar sysmodule
         run: |
@@ -44,4 +55,3 @@ jobs:
             atmosphere/**/*
             sysmodule/**/*.nsp
           if-no-files-found: warn
-          
