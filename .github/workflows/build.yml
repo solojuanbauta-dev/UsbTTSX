@@ -25,7 +25,7 @@ jobs:
 
       - name: Actualizar libnx y herramientas
         run: |
-          pacman -Sy --noconfirm switch-libnx switch-dev
+          dkp-pacman -Sy --noconfirm switch-libnx switch-dev
 
       - name: Compilar sysmodule
         run: |
