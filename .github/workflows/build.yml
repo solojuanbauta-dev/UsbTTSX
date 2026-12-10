@@ -25,6 +25,8 @@ jobs:
 
       - name: Actualizar libnx y herramientas
         run: |
+          sed -i '/^\[options\]/a XferCommand = /usr/bin/curl -L -s -S -f -A "Mozilla/5.0" -o %o %u' /etc/pacman.conf
+          rm -f /var/lib/pacman/sync/dkp-*
           dkp-pacman -Sy --noconfirm switch-libnx switch-dev
 
       - name: Compilar sysmodule
@@ -42,3 +44,4 @@ jobs:
             atmosphere/**/*
             sysmodule/**/*.nsp
           if-no-files-found: warn
+          
