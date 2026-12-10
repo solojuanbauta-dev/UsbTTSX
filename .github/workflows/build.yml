@@ -23,6 +23,10 @@ jobs:
           git -C lib/Atmosphere-libs checkout 1.12.2 || true
           git submodule update --init --recursive
 
+      - name: Actualizar libnx y herramientas
+        run: |
+          pacman -Sy --noconfirm switch-libnx switch-dev
+
       - name: Compilar sysmodule
         run: |
           make clean
