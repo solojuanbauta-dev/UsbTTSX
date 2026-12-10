@@ -23,21 +23,12 @@ jobs:
           git -C lib/Atmosphere-libs checkout 1.12.2 || true
           git submodule update --init --recursive
 
-      - name: Actualizar libnx y herramientas
+      - name: Parchear pglEnableApplicationCrashReport2
         run: |
-          CONF_FILE=$(find / -name "pacman.conf" 2>/dev/null | head -n 1)
-          if [ -n "$CONF_FILE" ]; then
-            sed -i '/^\[options\]/a XferCommand = /usr/bin/curl -L -s -S -f -A "Mozilla/5.0" -o %o %u' "$CONF_FILE"
-          fi
-          rm -f /var/lib/pacman/sync/dkp-*
-          dkp-pacman -Sy --noconfirm switch-libnx switch-dev || true
-          curl -sL https://api.github.com/repos/devkitPro/libnx/releases/latest \
-            | grep -o '"browser_download_url": *"[^"]*switch-libnx[^"]*\.pkg\.tar\.zst"' \
-            | head -n 1 \
-            | cut -d'"' -f4 \
-            | xargs -r -I{} curl -sSL "{}" -o /tmp/switch-libnx.pkg.tar.zst
-          if [ -f /tmp/switch-libnx.pkg.tar.zst ]; then
-            dkp-pacman -U --noconfirm /tmp/switch-libnx.pkg.tar.zst || true
+          PGL_FILE="lib/Atmosphere-libs/libstratosphere/source/pgl/pgl_shell_api.cpp"
+          if [ -f "$PGL_FILE" ]; then
+            sed -i 's/pglEnableApplicationCrashReport2(static_cast<u64>(process_id), enabled)/pglEnableApplicationCrashReport(enabled)/g' "$PGL_FILE"
+            sed -i 's/pglEnableApplicationCrashReport2/pglEnableApplicationCrashReport/g' "$PGL_FILE"
           fi
 
       - name: Compilar sysmodule
@@ -55,3 +46,4 @@ jobs:
             atmosphere/**/*
             sysmodule/**/*.nsp
           if-no-files-found: warn
+          
