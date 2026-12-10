@@ -15,24 +15,13 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Fijar Atmosphere-libs en 1.12.2
+      - name: Fijar Atmosphere-libs
         run: |
           git config --global --add safe.directory '*'
           git submodule foreach --recursive 'git config --global --add safe.directory "$toplevel/$smpath"'
           git -C lib/Atmosphere-libs fetch --tags
-          git -C lib/Atmosphere-libs checkout 1.12.2 || true
+          git -C lib/Atmosphere-libs checkout 1.11.0 || true
           git submodule update --init --recursive
-
-      - name: Parchear pgl_shell_api.cpp para libnx antiguo
-        run: |
-          PGL_FILE="lib/Atmosphere-libs/libstratosphere/source/pgl/pgl_shell_api.cpp"
-          if [ -f "$PGL_FILE" ]; then
-            sed -i 's/pglEnableApplicationCrashReport2(static_cast<u64>(process_id), enabled)/pglEnableApplicationCrashReport(enabled)/g' "$PGL_FILE"
-            sed -i 's/pglEnableApplicationCrashReport2/pglEnableApplicationCrashReport/g' "$PGL_FILE"
-            sed -i '/EnableApplicationCrashReport2(os::ProcessId process_id, bool enabled) {/a\        static_cast<void>(process_id);' "$PGL_FILE"
-            sed -i '/::pglCreateShellEvent/i namespace { inline Result pglCreateShellEvent(Event *out) { return eventCreate(out, false); } }' "$PGL_FILE"
-            sed -i 's/::pglCreateShellEvent(/pglCreateShellEvent(/g' "$PGL_FILE"
-          fi
 
       - name: Compilar sysmodule
         run: |
