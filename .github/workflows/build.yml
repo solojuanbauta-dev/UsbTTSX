@@ -1,0 +1,29 @@
+name: Build NX-Tether
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+    steps:
+      - name: Descargar codigo fuente
+        uses: actions/checkout@v4
+
+      - name: Compilar sysmodule
+        run: |
+          make clean
+          make
+
+      - name: Empaquetar archivo compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: NX-Tether-compilado
+          path: |
+            *.nsp
+            out/**/*
+            atmosphere/**/*
+          if-no-files-found: warn
